@@ -27,8 +27,18 @@ jobs:
           cat package.json
           ls -la build || true
 
+      - name: Disable Spotlight indexing (prevents "hdiutil detach" busy errors)
+        run: sudo mdutil -a -i off || true
+
       - name: Build
-        run: npx electron-builder --mac --publish never
+        run: |
+          for i in 1 2 3; do
+            rm -rf dist
+            npx electron-builder --mac --publish never && exit 0
+            echo "Build attempt $i failed, retrying..."
+            sleep 15
+          done
+          exit 1
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
           DEBUG: electron-builder
