@@ -340,7 +340,7 @@ async function buildDTR(p,year,month,ndays,fullName){
   const wb=new ExcelJS.Workbook(); const ws=wb.addWorksheet('DTR');
   const widths={1:6.5,2:8.83,3:8.83,4:.83,5:8.83,6:8.83,7:.83,8:8.83,9:8.83,10:1.5,11:1.5,12:1.5,13:1.5,14:6.5,15:8.83,16:8.83,17:.83,18:8.83,19:8.83,20:.83,21:8.83,22:8.83};
   for(const c in widths)ws.getColumn(+c).width=widths[c];
-  for(let r=1;r<=107;r++)ws.getRow(r).height=(r>=50&&r<=56)?29:(r===3?12.75:r<=9?18:r<50?14.8:r<57?18:19.5)*(r<57?1.1:1); // rows 50-56 (TOTAL / signature area under the table) = extra vertical space
+  for(let r=1;r<=107;r++)ws.getRow(r).height=(r===50)?29:(r>=51&&r<=56)?24:(r>=19&&r<50)?13.5:(r===3?12.75:r<=9?18:r<50?14.8:r<57?18:17)*(r<57?1.1:1); // row 50 = TOTAL; rows 51-56 = tall signature area (room for 2 rows of signatories)
   const last=18+ndays;
   const thin=c=>({style:'thin',color:{argb:c}}), med={style:'medium',color:{argb:BLACK}};
 
@@ -349,7 +349,7 @@ async function buildDTR(p,year,month,ndays,fullName){
     if(r1!==r2||c1!==c2)ws.mergeCells(r1,c1+off,r2,c2+off);
     for(let r=r1;r<=r2;r++)for(let c=c1;c<=c2;c++){
       const cell=ws.getCell(r,c+off);
-      cell.font={name:o.font||'Calibri',size:Math.round((o.size||11)*(r1<57?1.1:1)*2)/2,bold:!!o.bold,italic:!!o.italic,color:{argb:o.color||BLUE}};
+      cell.font={name:o.font||'Calibri',size:Math.round((o.size||11)*(r1>=19&&r1<50?0.95:r1<57?1.1:0.95)*2)/2,bold:!!o.bold,italic:!!o.italic,color:{argb:o.color||BLUE}};
       cell.alignment={horizontal:'center',vertical:'middle',wrapText:!!o.wrap,shrinkToFit:!!o.shrink&&!o.wrap};
       if(o.fmt)cell.numFmt=o.fmt;
       let b={};
@@ -446,7 +446,7 @@ async function buildDTR(p,year,month,ndays,fullName){
     edge(r,c1+off,'left');edge(r,c2+off,'right');edge(r,c1-1+off,'right');edge(r,c2+1+off,'left');
   }
   for(let r=1;r<=8;r++){const c=ws.getCell(r,11);c.border={right:{style:'thin',color:{argb:BLACK}}}}
-  ws.pageSetup={paperSize:9,orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,horizontalCentered:true,printArea:'A1:V110',margins:{left:.2,right:.2,top:.25,bottom:.6,header:0,footer:0}};
+  ws.pageSetup={paperSize:9,orientation:'portrait',scale:70,fitToPage:false,horizontalCentered:true,printArea:'A1:V107',margins:{left:.2,right:.2,top:.2,bottom:.3,header:0,footer:0}};
   ws.getRow(56).addPageBreak();
   return await wb.xlsx.writeBuffer();
 }
