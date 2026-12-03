@@ -340,7 +340,7 @@ async function buildDTR(p,year,month,ndays,fullName){
   const wb=new ExcelJS.Workbook(); const ws=wb.addWorksheet('DTR');
   const widths={1:6.5,2:8.83,3:8.83,4:.83,5:8.83,6:8.83,7:.83,8:8.83,9:8.83,10:1.5,11:1.5,12:1.5,13:1.5,14:6.5,15:8.83,16:8.83,17:.83,18:8.83,19:8.83,20:.83,21:8.83,22:8.83};
   for(const c in widths)ws.getColumn(+c).width=widths[c];
-  for(let r=1;r<=107;r++)ws.getRow(r).height=(r===3?12.75:r<=9?18:r<50?14.8:r<57?18:19.5)*(r<57?1.1:1);
+  for(let r=1;r<=107;r++)ws.getRow(r).height=(r>=50&&r<=56)?29:(r===3?12.75:r<=9?18:r<50?14.8:r<57?18:19.5)*(r<57?1.1:1); // rows 50-56 (TOTAL / signature area under the table) = extra vertical space
   const last=18+ndays;
   const thin=c=>({style:'thin',color:{argb:c}}), med={style:'medium',color:{argb:BLACK}};
 
